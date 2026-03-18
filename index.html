@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>팔영산 좌석 예약 🐼</title>
+    <style>
+        body { font-family: 'Pretendard', sans-serif; text-align: center; background: #fff5f7; padding: 15px; margin: 0; }
+        .header { margin-bottom: 20px; }
+        .header h2 { color: #333; margin-bottom: 5px; }
+        .header p { color: #ff69b4; font-weight: bold; margin: 0; }
+        
+        .bus-frame { 
+            display: inline-block; background: #fff; padding: 25px 15px; 
+            border: 4px solid #444; border-radius: 40px 40px 15px 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); position: relative;
+        }
+        .bus-front { 
+            display: flex; justify-content: space-between; padding: 0 10px 15px 10px; 
+            font-weight: bold; border-bottom: 2px dashed #ccc; margin-bottom: 20px; color: #666;
+        }
+        
+        .row { display: flex; justify-content: center; margin-bottom: 10px; align-items: center; }
+        .aisle { width: 35px; } /* 복도 공간 */
+        
+        .seat { 
+            width: 55px; height: 50px; background: #f8f9fa; border: 1px solid #adb5bd; 
+            margin: 2px; border-radius: 10px; cursor: pointer; display: flex; 
+            flex-direction: column; align-items: center; justify-content: center; 
+            font-size: 12px; transition: 0.3s; position: relative;
+        }
+        .seat:hover { background: #ffeef2; border-color: #ffb6c1; }
+        .seat.occupied { background: #ffb6c1; border-color: #ff69b4; color: #fff; font-weight: bold; }
+        
+        .nick-display { font-size: 10px; margin-top: 2px; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; text-align: center; }
+        .seat.occupied .nick-display { color: #fff; }
+
+        .back-row { display: flex; justify-content: center; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #ccc; }
+        
+        .footer { margin-top: 25px; font-size: 13px; color: #777; line-height: 1.6; }
+        .btn-save { 
+            margin-top: 20px; padding: 15px 40px; background: #ff69b4; color: white; 
+            border: none; border-radius: 30px; font-size: 16px; font-weight: bold; 
+            cursor: pointer; box-shadow: 0 4px 10px rgba(255,105,180,0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>⛰️ 팔영산 무박산행 좌석</h2>
+    <p>팬더 대장과 함께하는 핑크빛 산행 🐼</p>
+</div>
+
+<div class="bus-frame">
+    <div class="bus-front">
+        <span>[운전석]</span>
+        <span>[출입구]</span>
+    </div>
+
+    <div id="bus-layout">
+        </div>
+
+    <div class="back-row" id="back-row"></div>
+</div>
+
+<div class="footer">
+    💡 좌석 번호를 누르고 <b>닉네임</b>을 입력해 주세요!<br>
+    (왼쪽 2인석 / 복도 / 오른쪽 1인석 구조입니다)
+</div>
+
+<button class="btn-save" onclick="alert('데이터를 저장하려면 구글 시트 연동이 필요합니다!')">좌석 예약 확정</button>
+
+<script>
+    const layout = document.getElementById('bus-layout');
+    const backRow = document.getElementById('back-row');
+
+    // 1~24번 좌석 생성 (8열 배치)
+    for (let i = 0; i < 8; i++) {
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        // 왼쪽 2석
+        row.appendChild(createSeat(i * 3 + 1));
+        row.appendChild(createSeat(i * 3 + 2));
+
+        // 복도
+        const aisle = document.createElement('div');
+        aisle.className = 'aisle';
+        row.appendChild(aisle);
+
+        // 오른쪽 1석
+        row.appendChild(createSeat(i * 3 + 3));
+
+        layout.appendChild(row);
+    }
+
+    // 맨 뒷줄 25~28번 좌석 생성 (4석)
+    for (let i = 25; i <= 28; i++) {
+        backRow.appendChild(createSeat(i));
+    }
+
+    function createSeat(num) {
+        const seat = document.createElement('div');
+        seat.className = 'seat';
+        seat.id = `seat-${num}`;
+        seat.innerHTML = `<div>${num}</div><div class="nick-display" id="nick-${num}"></div>`;
+        
+        seat.onclick = () => {
+            const nickDisplay = document.getElementById(`nick-${num}`);
+            const currentNick = nickDisplay.innerText;
+            const nick = prompt(`${num}번 좌석에 앉으실 닉네임을 입력해 주세요:`, currentNick);
+            
+            if (nick !== null) {
+                nickDisplay.innerText = nick;
+                if (nick.trim() !== "") {
+                    seat.classList.add('occupied');
+                } else {
+                    seat.classList.remove('occupied');
+                    nickDisplay.innerText = "";
+                }
+            }
+        };
+        return seat;
+    }
+</script>
+
+</body>
+</html>
